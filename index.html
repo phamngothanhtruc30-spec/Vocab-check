@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trò Chơi Luyện Phát Âm Tiếng Anh</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+            padding: 20px;
+        }
+        .game-container {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            text-align: center;
+            max-width: 500px;
+            width: 100%;
+        }
+        h1 { color: #333; margin-top: 0; }
+        .vocab-image {
+            width: 200px;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 15px;
+            border: 4px solid #e0e0e0;
+            margin: 20px 0;
+        }
+        .word-display {
+            font-size: 28px;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        .btn {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 16px;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 5px;
+        }
+        .btn:hover { transform: scale(1.05); }
+        .btn-listen { background-color: #2ecc71; }
+        .btn-speak { background-color: #e74c3c; }
+        .btn-next { background-color: #34495e; }
+        .result {
+            margin-top: 20px;
+            font-size: 18px;
+            font-weight: bold;
+            min-height: 27px;
+        }
+        .success { color: #2ecc71; }
+        .error { color: #e74c3c; }
+    </style>
+</head>
+<body>
+
+<div class="game-container">
+    <h1>Pronunciation Game 🎮</h1>
+    <hr>
+    <img id="vocab-img" class="vocab-image" src="" alt="Vocabulary Image">
+    <div id="word" class="word-display">Loading...</div>
+    
+    <div>
+        <button class="btn btn-listen" onclick="listenWord()">🔊 Nghe mẫu</button>
+        <button class="btn btn-speak" id="speak-btn" onclick="startRecognition()">🎙️ Bấm để nói</button>
+    </div>
+    
+    <div id="result" class="result"></div>
+    <button class="btn btn-next" onclick="nextWord()" style="margin-top: 20px;">Từ tiếp theo ➡️</button>
+</div>
+
+<script>
+    // Danh sách từ vựng kèm hình ảnh trực quan
+    const vocabulary = [
+        { word: "garbage collector", img: "https://images.unsplash.com/photo-1611284446314-60a58ac0deb9?w=400" },
+        { word: "electrician", img: "https://images.unsplash.com/photo-1621905251189-08b45d6a269e?w=400" },
+        { word: "artisan", img: "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?w=400" },
+        { word: "police officer", img: "https://images.unsplash.com/photo-1596727147705-61a532a659bd?w=400" },
+        { word: "firefighter", img: "https://images.unsplash.com/photo-1516533075015-a3838414c3cb?w=400" }
+    ];
+
+    let currentIndex = 0;
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition;
+
+    if (SpeechRecognition) {
+        recognition = new SpeechRecognition();
+        recognition.lang = 'en-US';
+        recognition.interimResults = false;
+
+        recognition.onresult = function(event) {
+            const userSpeech = event.results[0][0].transcript.toLowerCase().trim();
+            const currentWord = vocabulary[currentIndex].word.toLowerCase().trim();
+            const resultDiv = document.getElementById('result');
+
+            if (userSpeech === currentWord) {
+                resultDiv.innerHTML = `<span class="success">🎉 Chuẩn rồi! Bạn nói: "${userSpeech}"</span>`;
+            } else {
+                resultDiv.innerHTML = `<span class="error">❌ Chưa đúng rồi. Bạn nói: "${userSpeech}". Thử lại nhé!</span>`;
+            }
+            document.getElementById('speak-btn').innerText = "🎙️ Bấm để nói";
+        };
+
+        recognition.onerror = function() {
+            document.getElementById('result').innerHTML = `<span class="error">🔺 Không nghe rõ, bạn thử lại nhé!</span>`;
+            document.getElementById('speak-btn').innerText = "🎙️ Bấm để nói";
+        };
+    } else {
+        alert("Trình duyệt của bạn không hỗ trợ nhận diện giọng nói. Hãy dùng Google Chrome nhé!");
+    }
+
+    function loadWord() {
+        const currentItem = vocabulary[currentIndex];
+        document.getElementById('word').innerText = currentItem.word;
+        document.getElementById('vocab-img').src = currentItem.img;
+        document.getElementById('result').innerText = "";
+    }
+
+    function listenWord() {
+        const msg = new SpeechSynthesisUtterance();
+        msg.text = vocabulary[currentIndex].word;
+        msg.lang = 'en-US';
+        window.speechSynthesis.speak(msg);
+    }
+
+    function startRecognition() {
+        if (!recognition) return;
+        document.getElementById('speak-btn').innerText = "⚡ Đang nghe...";
+        document.getElementById('result').innerText = "";
+        recognition.start();
+    }
+
+    function nextWord() {
+        currentIndex = (currentIndex + 1) % vocabulary.length;
+        loadWord();
+    }
+
+    // Chạy từ đầu tiên khi load trang
+    window.onload = loadWord;
+</script>
+
+</body>
+</html>
